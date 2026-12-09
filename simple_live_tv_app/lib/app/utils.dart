@@ -197,20 +197,18 @@ class Utils {
     var result = await Get.dialog(
       AlertDialog(
         title: Text(title),
-        content: RadioGroup(
-          onChanged: (e) => Get.back(result: e),
-          groupValue: value,
-          child: Column(
-            children: contents
-                .map(
-                  (e) => RadioListTile<T>(
-                    title: titleBuilder?.call(e) ?? Text(e.toString()),
-                    subtitle: subtitleBuilder?.call(e),
-                    value: e,
-                  ),
-                )
-                .toList(),
-          ),
+        content: Column(
+          children: contents
+              .map(
+                (e) => RadioListTile<T>(
+                  title: titleBuilder?.call(e) ?? Text(e.toString()),
+                  subtitle: subtitleBuilder?.call(e),
+                  value: e,
+                  groupValue: value,
+                  onChanged: (selected) => Get.back(result: selected),
+                ),
+              )
+              .toList(),
         ),
       ),
     );
@@ -225,19 +223,17 @@ class Utils {
     var result = await Get.dialog(
       AlertDialog(
         title: Text(title),
-        content: RadioGroup(
-          onChanged: (e) => Get.back(result: e),
-          groupValue: value,
-          child: Column(
-            children: contents.keys
-                .map(
-                  (e) => RadioListTile<T>(
-                    title: Text((contents[e] ?? '-').tr),
-                    value: e,
-                  ),
-                )
-                .toList(),
-          ),
+        content: Column(
+          children: contents.keys
+              .map(
+                (e) => RadioListTile<T>(
+                  title: Text((contents[e] ?? '-').tr),
+                  value: e,
+                  groupValue: value,
+                  onChanged: (selected) => Get.back(result: selected),
+                ),
+              )
+              .toList(),
         ),
       ),
     );

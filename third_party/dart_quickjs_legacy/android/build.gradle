@@ -1,0 +1,25 @@
+group 'com.simplelive.dart_quickjs_legacy'
+version '1.0.0'
+
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'com.simplelive.dart_quickjs_legacy'
+    compileSdk 35
+    ndkVersion '27.0.12077973'
+
+    defaultConfig {
+        minSdk 21
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=none'
+            }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path '../src/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+}

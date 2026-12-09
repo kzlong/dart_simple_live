@@ -1,0 +1,4 @@
+# Copy to simple_live_core/pubspec_overrides.yaml to test the core with Dart 3.8.
+dependency_overrides:
+  dart_quickjs:
+    path: ../third_party/dart_quickjs_legacy
