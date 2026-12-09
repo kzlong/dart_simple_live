@@ -39,6 +39,8 @@ jobs:
           flutter test
       - name: Test TV
         working-directory: simple_live_tv_app
+        env:
+          DART_QUICKJS_LIBRARY_PATH: /tmp/simple-live-quickjs/libdart_quickjs.so
         run: flutter test
       - name: Test shared core with Dart 3.8
         working-directory: simple_live_core

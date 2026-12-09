@@ -33,6 +33,26 @@ void main() {
     fn.dispose();
   });
 
+  test('keeps converted arguments alive through native calls', () {
+    final identity = runtime.evalFunction(
+      '(function(value) { return value; })',
+    );
+    for (final value in <dynamic>[
+      null,
+      true,
+      false,
+      42,
+      -3,
+      1.25,
+      '中文参数',
+      [1, false, '直播'],
+      {'enabled': true, 'count': 42, 'title': '主播'},
+    ]) {
+      expect(runtime.call(identity, [value]), value);
+    }
+    identity.dispose();
+  });
+
   test('reports script errors and releases a runtime safely', () {
     expect(
       () => runtime.eval('throw new Error("signature failed")'),

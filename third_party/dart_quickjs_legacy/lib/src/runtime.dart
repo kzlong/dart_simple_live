@@ -4,6 +4,7 @@
 
 import 'dart:convert';
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
@@ -465,7 +466,7 @@ class JsRuntime {
 
     if (value is String) {
       final ptr = value.toNativeUtf8();
-      final result = JS_NewStringLen(_context, ptr, value.length);
+      final result = JS_NewStringLen(_context, ptr, utf8.encode(value).length);
       calloc.free(ptr);
       return result;
     }
@@ -506,46 +507,32 @@ class JsRuntime {
 
   /// Creates a null JSValue.
   JSValue _createNull() {
-    final v = calloc<JSValue>();
-    v.ref.tag = JsTag.null_;
-    v.ref.u = 0;
-    final result = v.ref;
-    calloc.free(v);
-    return result;
+    return _createTaggedValue(JsTag.null_, 0);
   }
 
   /// Creates an undefined JSValue.
   JSValue _createUndefined() {
-    final v = calloc<JSValue>();
-    v.ref.tag = JsTag.undefined;
-    v.ref.u = 0;
-    final result = v.ref;
-    calloc.free(v);
-    return result;
+    return _createTaggedValue(JsTag.undefined, 0);
   }
 
   /// Creates a boolean JSValue.
   JSValue _createBool(bool value) {
-    final v = calloc<JSValue>();
-    v.ref.tag = JsTag.bool_;
-    v.ref.u = value ? 1 : 0;
-    final result = v.ref;
-    calloc.free(v);
-    return result;
+    return _createTaggedValue(JsTag.bool_, value ? 1 : 0);
   }
 
   /// Creates a number JSValue.
   JSValue _createNumber(double value) {
-    final v = calloc<JSValue>();
-    v.ref.tag = JsTag.float64;
-    // Store the double bits in the union field
-    final bytes = calloc<Double>();
-    bytes.value = value;
-    v.ref.u = bytes.cast<Int64>().value;
-    calloc.free(bytes);
-    final result = v.ref;
-    calloc.free(v);
-    return result;
+    final bits = ByteData(8)..setFloat64(0, value, Endian.host);
+    return _createTaggedValue(JsTag.float64, bits.getInt64(0, Endian.host));
+  }
+
+  JSValue _createTaggedValue(int tag, int bits) {
+    // Pointer.ref is a view, not a copy. Returning a view after calloc.free
+    // made JS_Call/JS_JSONStringify read released memory on some allocators.
+    final value = Struct.create<JSValue>();
+    value.tag = tag;
+    value.u = bits;
+    return value;
   }
 
   /// Throws a JsException with the current exception from the context.
