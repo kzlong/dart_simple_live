@@ -1,0 +1,67 @@
+name: TV Android 5 compatibility
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["codex/tv-android5-compat"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SIMPLE_LIVE_ANDROID_MIN_SDK: "21"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.32.8"
+          cache: true
+      - name: Select compatibility dependencies
+        working-directory: simple_live_tv_app
+        run: |
+          cp android5/pubspec_overrides.yaml pubspec_overrides.yaml
+          cp android5/pubspec.lock pubspec.lock
+          flutter pub get --enforce-lockfile
+      - name: Test QuickJS on the host
+        run: |
+          cmake -S third_party/dart_quickjs_legacy/src -B /tmp/simple-live-quickjs -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/simple-live-quickjs --parallel 2
+          export DART_QUICKJS_LIBRARY_PATH=/tmp/simple-live-quickjs/libdart_quickjs.so
+          cd third_party/dart_quickjs_legacy
+          flutter pub get
+          flutter test
+      - name: Test TV
+        working-directory: simple_live_tv_app
+        env:
+          DART_QUICKJS_LIBRARY_PATH: /tmp/simple-live-quickjs/libdart_quickjs.so
+        run: flutter test
+      - name: Test shared core with Dart 3.8
+        working-directory: simple_live_core
+        env:
+          DART_QUICKJS_LIBRARY_PATH: /tmp/simple-live-quickjs/libdart_quickjs.so
+        run: |
+          cp ../simple_live_tv_app/android5/core_pubspec_overrides.yaml pubspec_overrides.yaml
+          flutter pub get
+          # simple_live_core_test.dart is a live-network diagnostic suite.
+          dart test $(find test -name '*_test.dart' ! -name simple_live_core_test.dart)
+      - name: Build APKs
+        working-directory: simple_live_tv_app
+        run: flutter build apk --release --split-per-abi
+      - name: Verify minimum Android version
+        run: |
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          for apk in simple_live_tv_app/build/app/outputs/flutter-apk/app-*-release.apk; do
+            "$aapt" dump badging "$apk" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:)"
+            "$aapt" dump badging "$apk" | grep -qx "sdkVersion:'21'"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SimpleLive-TV-Android5
+          path: simple_live_tv_app/build/app/outputs/flutter-apk/app-*-release.apk

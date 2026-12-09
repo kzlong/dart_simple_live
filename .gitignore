@@ -27,9 +27,12 @@ Desktop.ini
 **/.dart_tool/
 **/.flutter-plugins
 **/.flutter-plugins-dependencies
+simple_live_tv_app/pubspec_overrides.yaml
 **/pubspec.lock
+!simple_live_tv_app/android5/pubspec.lock
 **/android/app/build/
 **/android/.kotlin/
+**/.cxx/
 
 # =============================================================================
 # Release outputs & generated workspace data (anchored to repo root;

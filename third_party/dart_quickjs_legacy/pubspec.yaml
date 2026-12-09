@@ -1,0 +1,18 @@
+name: dart_quickjs
+description: QuickJS-ng bindings built without native asset hooks for Android 5 TV.
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+dependencies:
+  ffi: ^2.1.0
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      android:
+        ffiPlugin: true

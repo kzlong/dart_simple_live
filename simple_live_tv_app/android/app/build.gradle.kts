@@ -37,6 +37,13 @@ val syncDartQuickJsJniLibs = tasks.register("syncDartQuickJsJniLibs") {
     }
 
     doLast {
+        // The Android 5 profile builds QuickJS through its own FFI plugin.
+        // Do not package stale native-asset libraries from a previous normal build.
+        if (rootProject.findProject(":dart_quickjs") != null) {
+            generatedRoot.deleteRecursively()
+            logger.lifecycle("Using the dart_quickjs FFI plugin libraries.")
+            return@doLast
+        }
         val flutterNativeAssetsReady = abiByArch.values.all { abi ->
             flutterNativeAssetsRoot.resolve("$abi/libdart_quickjs.so").let { it.exists() && it.length() > 0 }
         }
@@ -119,7 +126,13 @@ android {
         applicationId = "com.xycz.simple_live_tv"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // The Android 5 compatibility build uses Flutter 3.32 and its own dependencies.
+        minSdk = providers.environmentVariable("SIMPLE_LIVE_ANDROID_MIN_SDK")
+            .map { it.toInt() }.getOrElse(flutter.minSdkVersion)
+        require(minSdk!! >= flutter.minSdkVersion) {
+            "This Flutter SDK cannot target minSdk=$minSdk. " +
+                "Use Flutter 3.32.8 and the android5 dependency overrides for Android 5."
+        }
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
