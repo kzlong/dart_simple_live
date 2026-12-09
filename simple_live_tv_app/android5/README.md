@@ -30,3 +30,9 @@ Remove the generated `pubspec_overrides.yaml`, unset `SIMPLE_LIVE_ANDROID_MIN_SD
 `.github/workflows/build_tv_android5.yml` builds the compatibility APKs, runs the TV and QuickJS tests, checks that every APK declares `minSdk=21`, and uploads a `SimpleLive-TV-Android5` artifact. It does not publish a release.
 
 The profile pins older Android plugins and Lottie, uses the local `dart_quickjs_legacy` FFI plugin instead of Dart 3.10 native asset hooks, and retains the existing danmaku and Windows player patches. Two TV option dialogs use the older radio API so they compile with Flutter 3.32 as well as the normal SDK.
+
+## Validation
+
+On 2026-12-09, the Flutter 3.32.8 build passed 46 TV tests, 102 offline core tests, and 4 QuickJS FFI tests (including UTF-8, memory/stack limits, and disposal). All three release APKs (`armeabi-v7a`, `arm64-v8a`, `x86_64`) built successfully. `aapt` confirmed API 21 minimum / API 35 target, and `apksigner` verified Android 5-compatible v1 signatures. Every APK contains its matching Flutter, app, QuickJS, and mpv native libraries.
+
+Android 5 hardware startup, decoding, and playback have not been verified yet. The live-network diagnostic suite is separate from the offline checks; Bilibili danmaku and Douyin room search failed during an exploratory run and require separate platform/network/login diagnosis.
